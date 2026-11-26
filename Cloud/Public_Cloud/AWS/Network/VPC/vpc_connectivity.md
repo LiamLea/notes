@@ -13,6 +13,10 @@
         - [(2) VPC Lattice: Resource Gateway (L4 network endpoint)](#2-vpc-lattice-resource-gateway-l4-network-endpoint)
         - [(3) VPC Lattice: Service Network (L7 network endpoint)](#3-vpc-lattice-service-network-l7-network-endpoint)
       - [4.Resource Access Manager (RAM)](#4resource-access-manager-ram)
+      - [5.Direct Connect (DX)](#5direct-connect-dx)
+        - [(1) Create DX connection](#1-create-dx-connection)
+        - [(2) Create DX Gateway](#2-create-dx-gateway)
+        - [(3) Associate with VPC-side edge gateway](#3-associate-with-vpc-side-edge-gateway)
 
 <!-- /code_chunk_output -->
 
@@ -22,6 +26,7 @@
 #### 1.VPC peering
 * 1-to-1 connection between two VPCs
 * No overlapping IPs allowed
+* when you create it, you need specify **another account id**
 
 ![](./imgs/vpc_01.png)
 
