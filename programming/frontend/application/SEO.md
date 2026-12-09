@@ -9,6 +9,7 @@
       - [1.Meta tags](#1meta-tags)
       - [2.Open Graph tags](#2open-graph-tags)
       - [3.Redirects](#3redirects)
+        - [(1) Example: trailing slash](#1-example-trailing-slash)
       - [4.Sitemap / robots.txt](#4sitemap--robotstxt)
       - [5.SPA](#5spa)
       - [6.Check SEO](#6check-seo)
@@ -116,6 +117,37 @@ Common pitfalls:
   ```
 
   Also set `<link rel="canonical">` to the preferred form as a safety net for pages Google reaches without following the redirect.
+
+##### (1) Example: trailing slash
+
+`/search/howsearchworks` and `/search/howsearchworks/` are 2 different URLs. Google keeps one and 301s the other to it:
+
+```
+$ curl -I https://www.google.com/search/howsearchworks/
+HTTP/2 200
+
+$ curl -I https://www.google.com/search/howsearchworks
+HTTP/2 301
+location: https://www.google.com/search/howsearchworks/
+```
+
+How the 2 URLs end up as 1 index entry:
+
+```
+Googlebot finds a link to /search/howsearchworks       (on another site, an old bookmark...)
+  -> GET /search/howsearchworks
+  <- 301, location: /search/howsearchworks/            "moved for good, use this one"
+  -> GET /search/howsearchworks/
+  <- 200 + HTML                                          (canonical tag: /search/howsearchworks/)
+
+Index:   /search/howsearchworks/   <- the only entry, shown in search results
+Ranking: links to either URL count for /search/howsearchworks/
+```
+
+- The URL without `/` never returns a page, so Google has nothing to index for it. It only learns "this URL = that URL".
+- Google moves everything for the old URL (links, ranking) to the new one, so the page doesn't compete with itself.
+
+Use **301**, not 302: a 302 means "temporary", so Google keeps both URLs and splits the ranking between them.
 
 #### 4.Sitemap / robots.txt
 
