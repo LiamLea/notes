@@ -5,33 +5,11 @@
 <!-- code_chunk_output -->
 
 - [State Machine](#state-machine)
-    - [Concepts](#concepts)
-      - [1.payment gateway](#1payment-gateway)
-        - [(1) authorize and capture](#1-authorize-and-capture)
     - [Order State](#order-state)
       - [1.normal state](#1normal-state)
       - [2.exception handling states](#2exception-handling-states)
 
 <!-- /code_chunk_output -->
-
-
-### Concepts
-
-#### 1.payment gateway
-it’s the service that processes credit/debit card payments for online stores and retailers.
-
-![](./imgs/pg_01.png)
-
-##### (1) authorize and capture
-* authorization verifies the card and reserves funds
-    * e.g. When you hit "Place Order" in checkout page
-
-* capture transfers the reserved funds to the merchant
-    * e.g. When you Check-In at the restaurant
-
-![](./imgs/pg_02.png)
-
-***
 
 ### Order State
 
