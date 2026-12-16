@@ -270,19 +270,18 @@ headers:
 
 ##### (5) Client IP detection
 
-Extract the real client IP from `X-Forwarded-For`. 
-* `numTrustedHops: 1` means trust only the single proxy (e.g. NLB/ALB) directly in front of Envoy, preventing clients from spoofing their IP by injecting extra XFF entries.
-```
-Client (1.2.3.4) → NLB (10.0.0.1) → Envoy
-X-Forwarded-For: 1.2.3.4, 10.0.0.1
-```
+By default Envoy uses the TCP peer as the client IP. Behind CloudFront/ALB that peer is the proxy, so read the real IP from `X-Forwarded-For`. Set **one** of:
+
+* `numTrustedHops: 1`: take the rightmost XFF entry. Only safe when the proxy is the only way in.
+* `trustedCIDRs`: read XFF only when the peer is in the list. Safe on a public LB, but keep the list current.
 
 ```yaml
 clientIPDetection:
   xForwardedFor:
     numTrustedHops: 1
-    trustedCIDRs:
-      - 120.52.22.96/27   # alternative to numTrustedHops: trust by IP range instead of position, useful when upstream proxies (e.g. CDN) have known CIDRs
+    # or
+    # trustedCIDRs:
+    #   - 130.176.0.0/18   # CloudFront origin-facing range
 ```
 
 #### 2.BackendTrafficPolicy
