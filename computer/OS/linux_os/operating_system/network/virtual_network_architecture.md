@@ -355,11 +355,16 @@ iff:	tapf8d27a1f-62
 
 ![](./imgs/basic_01.png)
 
-||TUN/TAP|veth|
-|-|-|-|
-|数量|单个|成对|
-|用途|虚拟网卡驱动（类似物理网卡）</br>进程如果想使用该网卡（比如获取发到该网卡的数据包），通过`/dev/net/tun`这个文件|用于连接，比如连接不同network namespace|
-|本质|虚拟的网卡（跟物理网卡功能一样）|像虚拟的一根线|
+||TUN|TAP|veth|
+|-|-|-|-|
+|Count|Single|Single|Pair|
+|Nature|Virtual NIC (works like a physical NIC)|Virtual NIC (works like a physical NIC)|Like a virtual cable|
+|Layer|L3: IP packets|L2: Ethernet frames|L2: Ethernet frames|
+|MAC address|None|Yes|Yes (one on each end)|
+|ARP / broadcast|No|Yes|Yes|
+|Can join a bridge|No|Yes|Yes|
+|User-space access|A process reads/writes the packets sent to this NIC through `/dev/net/tun` (`IFF_TUN`)|Same `/dev/net/tun` (`IFF_TAP`)|None: frames sent into one end come out the other end|
+|Use case|IP-routing VPNs (WireGuard-go, OpenVPN `dev tun`, Tailscale)|VM NICs (QEMU/KVM bridged to `br0`), L2 VPNs|Connecting things, e.g. different network namespaces (container ↔ host/bridge)|
 
 ***
 
