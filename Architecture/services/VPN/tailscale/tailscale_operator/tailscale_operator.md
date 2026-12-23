@@ -9,6 +9,7 @@
       - [1.ProxyClass](#1proxyclass)
       - [2.ProxyGroup](#2proxygroup)
       - [3.k8s Service](#3k8s-service)
+      - [4.device vs ProxyGroup](#4device-vs-proxygroup)
 
 <!-- /code_chunk_output -->
 
@@ -28,16 +29,35 @@ A Tailscale Service (svc:<name>) is a named address **with its own VIP and DNS n
 
 #### 3.k8s Service
 
-How the operator connects a k8s Service to the tailnet.
+Annotations on a k8s Service connect it to the tailnet.
 
-> Not the same as a Tailscale Service (`svc:<name>`): only an ingress ProxyGroup creates one. Every other proxy is a device.
+Direction:
+* **ingress** (tailnet → cluster): `tailscale.com/expose: "true"` or `loadBalancerClass: tailscale`
+* **egress** (cluster → tailnet): `tailscale.com/tailnet-fqdn: <fqdn>`
 
-Two questions: what appears on the tailnet (**device** or **Tailscale Service**), and which way traffic goes (**ingress** or **egress**):
+Proxy type (both work for ingress and egress):
+* **device** (default): one proxy pod per Service
+* **ProxyGroup**: proxy pods shared by many Services, add `tailscale.com/proxy-group: <pg>`
 
-| | device (per-Service proxy) | Tailscale Service (ProxyGroup) |
+Ingress to an external DNS name (e.g. RDS): `type: ExternalName` + `expose`, device only. DNS is refreshed every 10 min, so an RDS failover can take that long to follow.
+
+#### 4.device vs ProxyGroup
+
+Essential difference: the tailnet address belongs to the **pod** (device) or to the **Service** (ProxyGroup, a VIP that any pod in the group can serve).
+
+```
+device:             address = pod ──→ target
+
+ProxyGroup:         VIP A ─┐            ┌─→ target A
+                           ├─ any pod ──┤
+                    VIP B ─┘            └─→ target B
+```
+
+| | device | ProxyGroup |
 |-|-|-|
-| **ingress** (tailnet → cluster) | `tailscale.com/expose: "true"` or `loadBalancerClass: tailscale`; not HA | + `tailscale.com/proxy-group: <pg>`; VIP survives a pod going away |
-| **egress** (cluster → tailnet) | `tailscale.com/tailnet-fqdn: <fqdn>`; the proxy is a device that sends out (add `tailscale.com/proxy-group: <egress-pg>` for HA) | — (no egress Tailscale Service) |
+| Proxy pods | one per Service | shared by many Services |
+| HA | no | yes, with `replicas` >= 2 |
+| Ingress target | ClusterIP or `ExternalName` (e.g. RDS) | ClusterIP only |
+| `kubectl` access | through the operator pod | `type: kube-apiserver` |
 
-* Ingress to an external target: `type: ExternalName` + `tailscale.com/expose: "true"`. The proxy forwards tailnet traffic to the external DNS name (e.g. RDS)
-  * the proxy resolves the name again only every 10 min, so after an RDS failover it may hit the old writer for up to 10 min
+Use ProxyGroup by default; device for `ExternalName` ingress, or when HA doesn't matter.

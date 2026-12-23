@@ -8,7 +8,8 @@
       - [1.查看指定类型设备能够配置的参数：](#1查看指定类型设备能够配置的参数)
         - [（1）`man ip link`](#1man-ip-link)
         - [（2）利用驱动查看（如果上面查不到）](#2利用驱动查看如果上面查不到)
-      - [2.-----------------------注意---------------------------------](#2-注意-)
+      - [2. -----------------------注意---------------------------------](#2--注意-)
+      - [3.Kernel Mode vs Userspace Mode](#3kernel-mode-vs-userspace-mode)
     - [veth pair](#veth-pair)
       - [1.概述](#1概述)
       - [2.使用](#2使用)
@@ -68,7 +69,7 @@
 modinfo /lib/modules/3.10.0-957.el7.x86_64/kernel/drivers/<TYPE>/<TYPE>.ko.xz
 ```
 
-#### 2.-----------------------注意---------------------------------
+#### 2. -----------------------注意---------------------------------
 
 * 连接着**同一个netns下的协议栈**，也是一种**连接**
   * 那为什么还需要veth、bridge等连接
@@ -76,6 +77,11 @@ modinfo /lib/modules/3.10.0-957.el7.x86_64/kernel/drivers/<TYPE>/<TYPE>.ko.xz
     * bridge等功能比协议栈丰富
 * 如果没有连接同一个netns下的协议栈，就需要用veth等方式进行连接
 * 重点要看**路由表**，是怎么转发的（即使是局域网内的ip也需要看路由表）
+
+#### 3.Kernel Mode vs Userspace Mode
+**The essential difference is who handles the traffic after tailscaled decrypts it.**
+
+![](./imgs/network_04.png)
 
 ***
 
