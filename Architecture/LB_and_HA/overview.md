@@ -12,6 +12,7 @@
         - [（4）lc（least connections）](#4lcleast-connections)
         - [（5）wlc（weighted least connections）](#5wlcweighted-least-connections)
       - [2. LB: pass-through mode vs proxy mode](#2-lb-pass-through-mode-vs-proxy-mode)
+      - [3. what to consider in a proxy chain](#3-what-to-consider-in-a-proxy-chain)
     - [ip transparency](#ip-transparency)
       - [1.layer 4：ip transparency](#1layer-4ip-transparency)
         - [（1）DR模式](#1dr模式)
@@ -49,6 +50,15 @@
   * ![](./imgs/lb_02.png)
   * After **350s idle**: the entry is gone. The next packet matches nothing, so the NLB answers with RST.
   * why can't LB forge a FIN: a correct FIN needs **TCP state** that a pass-through LB doesn't keep
+
+#### 3. what to consider in a proxy chain
+![](./imgs/lb_03.png)
+
+* request timeout: Each outer hop must wait longer than the one behind it, so it's still listening when the **reply or error** comes back.
+
+* Drain first: stop new requests from arriving, finish the ones already running, and only then exit.
+
+* retry in one layer: If the client, proxy and backend each try 3 times, then  client 3 x proxy 3 x backend 3 = 27 calls to the database
 
 ***
 
