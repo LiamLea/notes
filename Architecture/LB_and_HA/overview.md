@@ -11,12 +11,13 @@
         - [（3）sh（source hashing）](#3shsource-hashing)
         - [（4）lc（least connections）](#4lcleast-connections)
         - [（5）wlc（weighted least connections）](#5wlcweighted-least-connections)
+      - [2. LB: pass-through mode vs proxy mode](#2-lb-pass-through-mode-vs-proxy-mode)
     - [ip transparency](#ip-transparency)
       - [1.layer 4：ip transparency](#1layer-4ip-transparency)
         - [（1）DR模式](#1dr模式)
         - [（2）NAT模式](#2nat模式)
       - [2.layer 7: 在http头中添加源客户端的信息](#2layer-7-在http头中添加源客户端的信息)
-        - [(1)  X-Forwarded-For headers](#1-x-forwarded-for-headers)
+        - [(1)  X-Forwarded-For headers](#1--x-forwarded-for-headers)
       - [3.通用方式：proxy protocol](#3通用方式proxy-protocol)
 
 <!-- /code_chunk_output -->
@@ -39,6 +40,15 @@
 
 ##### （5）wlc（weighted least connections）
 根据 服务器当前的连接情况 和 权重 进行负载均衡
+
+#### 2. LB: pass-through mode vs proxy mode
+
+![](./imgs/lb_01.png)
+
+* How pass-through forwards a packet
+  * ![](./imgs/lb_02.png)
+  * After **350s idle**: the entry is gone. The next packet matches nothing, so the NLB answers with RST.
+  * why can't LB forge a FIN: a correct FIN needs **TCP state** that a pass-through LB doesn't keep
 
 ***
 
