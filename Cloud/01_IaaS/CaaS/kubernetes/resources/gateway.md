@@ -21,6 +21,7 @@
         - [(3) Timeout](#3-timeout)
         - [(4) mTLS client cert forwarding](#4-mtls-client-cert-forwarding)
         - [(5) Client IP detection](#5-client-ip-detection)
+          - [Pass the client IP to the backend (`X-Real-IP`)](#pass-the-client-ip-to-the-backend-x-real-ip)
       - [2.BackendTrafficPolicy](#2backendtrafficpolicy)
         - [(1) Load balancer](#1-load-balancer)
         - [(2) Circuit breaker](#2-circuit-breaker)
@@ -283,6 +284,30 @@ clientIPDetection:
     # trustedCIDRs:
     #   - 130.176.0.0/18   # CloudFront origin-facing range
 ```
+
+###### Pass the client IP to the backend (`X-Real-IP`)
+
+A client can put fake entries in `X-Forwarded-For`, and the position of the real IP depends on the number of proxies. So let Envoy write the IP it detected into one header, with a filter on the `HTTPRoute` rule:
+
+```yaml
+filters:
+- type: RequestHeaderModifier
+  requestHeaderModifier:
+    set:   # overwrites a value sent by the client (add would keep it)
+    - name: X-Real-IP
+      value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"   # Envoy variable: detected client IP, no port
+```
+
+Example: attacker `203.0.113.7` fakes the office IP `198.51.100.10`, through CloudFront `130.176.1.1`:
+
+| Hop | `X-Forwarded-For` | `X-Real-IP` |
+|---|---|---|
+| Client → CloudFront | `198.51.100.10` (fake) | `198.51.100.10` (fake) |
+| CloudFront → Envoy | `198.51.100.10, 203.0.113.7` | `198.51.100.10` (fake) |
+| Envoy → backend | `198.51.100.10, 203.0.113.7, 130.176.1.1` | `203.0.113.7` (real) |
+
+* Needs the `clientIPDetection` above; without it, `X-Real-IP` is the CloudFront IP.
+* Only trustworthy on routes that have this filter, and for traffic that goes through the gateway.
 
 #### 2.BackendTrafficPolicy
 
