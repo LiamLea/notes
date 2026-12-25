@@ -38,6 +38,7 @@
 ### Overview
 
 ![](./imgs/gateway_01.png)
+![](./imgs/gateway_02.png)
 
 #### 1.Create Gateway
 
